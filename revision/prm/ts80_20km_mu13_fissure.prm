@@ -1,0 +1,102 @@
+# Template for the revision runs. Placeholders in @...@ are filled in by
+# make_sweep.py. Physical and numerical settings follow the production input
+# file of the original submission (20km_1530.prm).
+
+set Dimension                              = 2
+set Use years in output instead of seconds = true
+set End time                               = 3e+07
+set Output directory                       = output/ts80_20km_mu13_fissure
+set Pressure normalization                 = surface
+set Surface pressure                       = 0
+set Resume computation                     = auto
+# Keeps runs without a fissure from taking steps of several Myr
+set Maximum time step                      = 100000
+
+subsection Checkpointing
+  set Time between checkpoint = 1800
+end
+
+subsection Geometry model
+  set Model name = box
+  subsection Box
+    set X extent      = 100000
+    set Y extent      = 20000
+    set X repetitions = 5
+    set Y repetitions = 1
+  end
+end
+
+subsection Initial temperature model
+  set List of model names = function
+  subsection Function
+    set Variable names      = x,y
+    set Function constants  = p=0, L=100000, pi=3.1415926536, k=1, h=20000, Tb=273, Ts=80
+    set Function expression = (Tb + (Ts-Tb)/h*y) - p*cos(k*pi*x/L)*sin((pi*y)/h)
+  end
+end
+
+# Boundaries that are not listed are insulating. Together with free slip, an
+# insulating side is a symmetry plane, so a fissure at x=0 with an insulating
+# side at x=WIDTH is one half-gap of a periodic array with spacing 2*WIDTH.
+subsection Boundary temperature model
+  set Fixed temperature boundary indicators = bottom, left, top
+  set List of model names = function
+  subsection Function
+    set Variable names      = x,y
+    set Function constants  = h=20000, L=100000, fill=0.9, Tb=273, Ts=80
+    set Function expression = if(x>0, if(y==0, Tb, Ts), if(y<fill*h, Tb, Ts+(Tb-Ts)*(h-y)/((1-fill)*h)))
+  end
+end
+
+subsection Boundary velocity model
+  set Tangential velocity boundary indicators = left, right, bottom, top
+end
+
+subsection Gravity model
+  set Model name = vertical
+  subsection Vertical
+    set Magnitude = 0.113
+  end
+end
+
+subsection Material model
+  set Material averaging = default averaging
+  set Model name = simple
+  subsection Simple model
+    set Reference density             = 917
+    set Reference specific heat       = 2108
+    set Reference temperature         = 273
+    set Thermal conductivity          = 2.3
+    set Thermal expansion coefficient = 0.0003
+    set Viscosity                     = 1e+13
+    set Thermal viscosity exponent    = 17.63
+    set Minimum thermal prefactor     = 1
+    set Maximum thermal prefactor     = 1e+06
+  end
+end
+
+subsection Formulation
+  set Formulation = Boussinesq approximation
+end
+
+subsection Mesh refinement
+  set Initial global refinement          = 5
+  set Initial adaptive refinement        = 0
+  set Time steps between mesh refinement = 0
+end
+
+subsection Postprocess
+  set List of postprocessors = velocity statistics, temperature statistics, heat flux statistics, visualization, heat flux map
+  subsection Visualization
+    set Time between graphical output = 50000
+    set Number of grouped files       = 1
+    set List of output variables      = material properties, strain rate, stress, heat flux map
+    subsection Heat flux map
+      set Output point wise heat flux = true
+    end
+  end
+end
+
+subsection Solver parameters
+  set Temperature solver tolerance = 1e-10
+end

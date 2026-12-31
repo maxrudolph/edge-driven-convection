@@ -1,0 +1,88 @@
+# Template for the revision runs. Placeholders in @...@ are filled in by
+# make_sweep.py. Physical and numerical settings follow the production input
+# file of the original submission (20km_1530.prm).
+
+set Dimension                              = 2
+set Use years in output instead of seconds = true
+set End time                               = @END_TIME@
+set Output directory                       = output/@NAME@
+set Pressure normalization                 = surface
+set Surface pressure                       = 0
+set Resume computation                     = auto
+# Keeps runs without a fissure from taking steps of several Myr
+set Maximum time step                      = @MAX_DT@
+
+subsection Checkpointing
+  set Time between checkpoint = 1800
+end
+
+subsection Geometry model
+  set Model name = box
+  subsection Box
+    set X extent      = @WIDTH@
+    set Y extent      = @H@
+    set X repetitions = @XREP@
+    set Y repetitions = @YREP@
+  end
+end
+
+subsection Initial temperature model
+  set List of model names = function
+  subsection Function
+    set Variable names      = x,y
+    set Function constants  = p=@P@, L=@WIDTH@, pi=3.1415926536, k=1, h=@H@, Tb=@TB@, Ts=@TS@
+    set Function expression = (Tb + (Ts-Tb)/h*y) - p*cos(k*pi*x/L)*sin((pi*y)/h)
+  end
+end
+
+# Boundaries that are not listed are insulating. Together with free slip, an
+# insulating side is a symmetry plane, so a fissure at x=0 with an insulating
+# side at x=WIDTH is one half-gap of a periodic array with spacing 2*WIDTH.
+subsection Boundary temperature model
+  set Fixed temperature boundary indicators = @FIXED_T@
+  set List of model names = function
+  subsection Function
+    set Variable names      = x,y
+    set Function constants  = h=@H@, L=@WIDTH@, fill=@FILL@, Tb=@TB@, Ts=@TS@
+    set Function expression = @BC@
+  end
+end
+
+subsection Boundary velocity model
+  set Tangential velocity boundary indicators = left, right, bottom, top
+end
+
+subsection Gravity model
+  set Model name = vertical
+  subsection Vertical
+    set Magnitude = @G@
+  end
+end
+
+@MATERIAL@
+
+subsection Formulation
+  set Formulation = Boussinesq approximation
+end
+
+subsection Mesh refinement
+  set Initial global refinement          = @REF@
+  set Initial adaptive refinement        = 0
+  set Time steps between mesh refinement = 0
+end
+
+subsection Postprocess
+  set List of postprocessors = velocity statistics, temperature statistics, heat flux statistics, visualization, heat flux map
+  subsection Visualization
+    set Time between graphical output = @OUT_DT@
+    set Number of grouped files       = 1
+    set List of output variables      = material properties, strain rate, stress, heat flux map
+    subsection Heat flux map
+      set Output point wise heat flux = true
+    end
+  end
+end
+
+subsection Solver parameters
+  set Temperature solver tolerance = 1e-10
+end
