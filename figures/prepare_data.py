@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Collect everything the figure scripts need into three small .mat files.
+"""Collect everything the figure scripts need into small .mat files.
 
     python3 prepare_data.py RAWDIR
 
 RAWDIR is the folder filled by fetch_raw.sh (final and time-evolution
-snapshots, plus the statistics and surface heat flux of the 5 km runs). The
+snapshots, plus the surface heat flux of the 5 km and two-fissure runs and the
+statistics of the 5 km runs). The
 statistics and surface heat flux of the 10-40 km runs are read from
 ../pooneh_cases and ../pooneh_surface_heatflux.
 
-Writes data/temperature_fields.mat, data/runs.mat, data/ideal_scaling.mat.
+Writes temperature_fields.mat, runs.mat, two_fissures.mat and ideal_scaling.mat
+to data/.
 """
 import pathlib
 import re
@@ -123,6 +125,15 @@ def main():
                              surface_x=surf[:, 0], surface_flux=surf[:, 2],
                              **summarize(read_statistics(stats))))
     savemat(OUT / "runs.mat", {"runs": np.array(runs, dtype=object)},
+            do_compression=True)
+
+    two = []
+    for h in (5, 10, 20):
+        surf = np.loadtxt(raw / f"{h}km_1430_twofissures" / "heat_flux_top.txt")
+        surf = surf[np.argsort(surf[:, 0])]
+        two.append(dict(h_km=float(h), log10_mu=14.0, surface_x=surf[:, 0],
+                        surface_flux=surf[:, 2]))
+    savemat(OUT / "two_fissures.mat", {"two": np.array(two, dtype=object)},
             do_compression=True)
 
     ideal = {}

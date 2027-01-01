@@ -1,6 +1,6 @@
 # Figure scripts
 
-`make_all_figures.m` (MATLAB R2026a) draws Figures 2-9 from the files in `data/` and writes `output/Figure_N.pdf` for submission, plus a PNG preview. Numbers follow the original submission. Figure 1 is a hand-drawn schematic.
+`make_all_figures.m` (MATLAB R2026a) draws Figures 2-10 from the files in `data/` and writes `output/Figure_N.pdf` for submission, plus a PNG preview. Numbers follow the original submission. Figure 1 is a hand-drawn schematic.
 
 | Figure | Script | Data |
 |---|---|---|
@@ -12,6 +12,7 @@
 | 7 Surface heat flux | `make_figure_7.m` | `runs.mat` |
 | 8 Idealized scalings | `make_figure_8.m` | `ideal_scaling.mat` |
 | 9 Scalings of the fissure models | `make_figure_9.m` | `runs.mat` |
+| 10 Two fissures 35 km apart (new) | `make_figure_10.m` | `temperature_fields.mat`, `two_fissures.mat`, `runs.mat` |
 
 Supporting Figures S1-S3 repeat Figures 3, 7 and 8.
 
