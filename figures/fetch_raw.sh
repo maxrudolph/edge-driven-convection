@@ -15,7 +15,7 @@ add(){ # name dir pvtu
  mkdir -p $1; cp $2/$3 $1/; for v in $(grep -oE 'Source="[^"]*"' $2/$3 | cut -d'"' -f2); do cp $2/$(dirname $3)/$v $1/; done; }
 last(){ grep DataSet $1/solution.pvd | tail -1 | grep -oE 'file="[^"]*"' | cut -d'"' -f2; }
 for c in 10km_1330 10km_1430 10km_1530 20km_1330 20km_1430 30km_1330 30km_1430 30km_1530 40km_1330 40km_1430 40km_1530; do d=$(ls -d $P/$c/output-*-final); add ${c}_fissure $d $(last $d); done
-for m in 13 14 15; do d=$Q/enceladus-5km/output-5km-${m}30-final; add 5km_${m}30_fissure $d $(last $d); cp $d/statistics 5km_${m}30_fissure/; cp $(ls $d/heat_flux_map/heat_flux_top.* | tail -1) 5km_${m}30_fissure/heat_flux_top.txt; done
+for m in 13 14 15; do d=$Q/enceladus-5km/output-5km-${m}30-final; add 5km_${m}30_fissure $d $(last $d); cp $d/statistics 5km_${m}30_fissure/; cp $d/heat_flux_map/$(ls $d/heat_flux_map | grep '^heat_flux_top' | sort -t. -k2,2n | tail -1) 5km_${m}30_fissure/heat_flux_top.txt; done
 for h in 5 10 20 30 40; do d=$Q/enceladus-nofissure/output-${h}km-1430-nofiss; add ${h}km_1430_nofissure $d $(last $d); done
 d=$P/20km_1430/output-20km-1430-final; for n in 00000 00006 00026 00096 00296 00996; do add time_$n $d solution/solution-$n.pvtu; done
 tar cf - . ; rm -rf $T

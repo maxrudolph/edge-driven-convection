@@ -26,13 +26,12 @@ for j = 1:2
     use = Ra > fit_from;
     [a, b, db] = fit_power_law(Ra(use), values{j}(use));
     x = [min(Ra(use)) max(Ra(use))];
-    plot(ax, x, a * x.^b, 'k--', 'LineWidth', s.line);
+    plot(ax, x, a * x.^b, 'k--', 'LineWidth', 2);
     fprintf('  %s: exponent %.3f +/- %.3f from %d models\n', symbols{j}, b, db, nnz(use));
     for i = 1:numel(Ra)
         t = s.thickness == h(i) / 1e3; m = s.log10_mu == r(2,i);
         plot(ax, Ra(i), values{j}(i), s.marker{t}, 'MarkerSize', 6, ...
-            'MarkerFaceColor', s.mu_color(m,:), 'MarkerEdgeColor', 'k', ...
-            'LineWidth', s.axis_line);
+            'MarkerEdgeColor', s.mu_color(m,:), 'LineWidth', s.line);
     end
     set(ax, 'XScale', 'log', 'YScale', 'log', 'XLim', [3e2 1e8], ...
         'XTick', 10.^(3:8), 'XMinorTick', 'off');
@@ -44,16 +43,16 @@ for j = 1:2
     if j == 2, set(ax, 'YLim', [1 6], 'YTick', 1:6); end
 end
 
-% Legend: marker shape for thickness, fill for viscosity
+% Legend: marker shape for thickness, color for viscosity
 entries = gobjects(1, 8);
 for i = 1:5
     entries(i) = plot(ax, nan, nan, s.marker{i}, 'MarkerSize', 6, ...
-        'MarkerFaceColor', 'w', 'MarkerEdgeColor', 'k', ...
+        'MarkerEdgeColor', 'k', 'LineWidth', 1, ...
         'DisplayName', sprintf('%g km', s.thickness(i)));
 end
 for m = 1:3
     entries(5+m) = plot(ax, nan, nan, 'o', 'MarkerSize', 6, ...
-        'MarkerFaceColor', s.mu_color(m,:), 'MarkerEdgeColor', 'k', ...
+        'MarkerEdgeColor', s.mu_color(m,:), 'LineWidth', s.line, ...
         'DisplayName', sprintf('10^{%d} Pa s', s.log10_mu(m)));
 end
 thickness_legend(fig, entries);

@@ -14,18 +14,21 @@ s.font = 'Arial';
 s.font_size = 8;                % pt, all text
 s.label_size = 10;              % pt, panel letters
 s.axis_line = 0.5;              % pt
-s.line = 1.25;                  % pt
+s.line = 1.5;                   % pt
 
-% One color, line style and marker per ice shell thickness (Okabe-Ito colors)
+% One color, line style and marker per ice shell thickness. The 10-40 km
+% entries are those of the original submission (MATLAB's default colors);
+% 5 km was added in the revision.
 s.thickness = [5 10 20 30 40];  % km
-s.color = [0 0 0; 0 114 178; 213 94 0; 0 158 115; 204 121 167] / 255;
+s.color = [0 0 0; 0 0.447 0.741; 0.850 0.325 0.098; ...
+    0.929 0.694 0.125; 0.494 0.184 0.556];
 s.style = {'-', '-', '--', ':', '-.'};
-s.width = [2.25 1.25 1.25 1.5 1.25];
+s.width = [1.5 1.5 1.5 1.5 1.5];
 s.marker = {'p', 'o', 's', '^', 'd'};
 
-% One color per melting-point viscosity
+% One color per melting-point viscosity, as in the original submission
 s.log10_mu = [13 14 15];
-s.mu_color = [0 114 178; 213 94 0; 240 228 66] / 255;
+s.mu_color = [0 0.447 0.741; 0.850 0.325 0.098; 0.929 0.694 0.125];
 
 s.folder = fileparts(mfilename('fullpath'));
 end

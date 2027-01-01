@@ -6,9 +6,7 @@ cases = {data.contrast0, data.contrast4};
 titles = {'Constant viscosity', 'Viscosity contrast 10^4'};
 fit_from = [3e3 9e4];                   % convection-dominated range of Ra
 names = {'Edge and bottom', 'Edge only', 'Bottom only'};
-color = s.color([2 3 1], :);
-marker = {'o', 's', '^'};
-style = {'-', '--', ':'};
+color = s.mu_color;                     % blue, orange, yellow as submitted
 limits = {[10 1e6], [1e2 1e7]};
 ylimits = {[0.8 1e2], [1e-3 3e3]};
 labels = {'Dimensionless heat flux', 'Dimensionless velocity'};
@@ -25,12 +23,11 @@ for column = 1:2
             Ra = series.Ra(:); value = series.value(:);
             use = Ra > fit_from(column);
             [a, b, db] = fit_power_law(Ra(use), value(use));
-            plot(ax, Ra(use), a * Ra(use).^b, style{i}, 'Color', color(i,:), ...
+            plot(ax, Ra(use), a * Ra(use).^b, '-', 'Color', color(i,:), ...
                 'LineWidth', s.line);
-            plot(ax, Ra, value, marker{i}, 'MarkerSize', 4.5, ...
-                'MarkerFaceColor', color(i,:), 'MarkerEdgeColor', 'w', 'LineWidth', 0.3);
-            lines(i) = plot(ax, nan, nan, [style{i} marker{i}], 'Color', color(i,:), ...
-                'MarkerFaceColor', color(i,:), 'MarkerSize', 4.5, 'LineWidth', s.line, ...
+            plot(ax, Ra, value, 'o', 'MarkerSize', 4.5, ...
+                'MarkerFaceColor', color(i,:), 'MarkerEdgeColor', 'k', 'LineWidth', 0.5);
+            lines(i) = plot(ax, nan, nan, '-', 'Color', color(i,:), 'LineWidth', s.line, ...
                 'DisplayName', sprintf('%s: Ra^{%.3f \\pm %.3f}', names{i}, b, db));
             fprintf('  %s, %s, %s: %.3f +/- %.3f\n', titles{column}, ...
                 series.quantity, names{i}, b, db);

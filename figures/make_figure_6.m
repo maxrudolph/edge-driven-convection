@@ -8,7 +8,7 @@ for j = 1:3
         'Position', [14 + 56*(j-1), 17.5, 50, 39] / 10);
     hold(ax, 'on');
     lines = gobjects(1, numel(s.thickness));
-    for i = 1:numel(s.thickness)
+    for i = [5 4 3 1 2]                 % steady curves on top of unsteady ones
         run = find_run(runs, s.thickness(i), s.log10_mu(j));
         % Skip t = 0: that value depends only on the mesh spacing
         lines(i) = plot(ax, run.time_yr(2:end) / 1e6, run.fissure_flux(2:end), s.style{i}, ...
